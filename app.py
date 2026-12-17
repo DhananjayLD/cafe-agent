@@ -154,7 +154,7 @@ with tab2:
                     for attempt in range(max_retries):
                         try:
                             response = client.models.generate_content(
-                                model="gemini-2.5-flash-lite",
+                                model="gemini-3.5-flash-lite",
                                 contents=contents,
                                 config=genai.types.GenerateContentConfig(
                                     system_instruction=system_prompt
