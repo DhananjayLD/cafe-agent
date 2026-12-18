@@ -67,6 +67,10 @@ creds = Credentials.from_service_account_info(
 )
 client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Cafe Bookings").sheet1
+
+# ==========================================
+# Telegram Notification Function
+# ==========================================
 def send_telegram_notification(name, phone, date, time_str, people):
     """नवीन बुकिंगची notification Telegram वर पाठवा"""
     try:
@@ -84,13 +88,21 @@ def send_telegram_notification(name, phone, date, time_str, people):
 कृपया पुष्टी करा!"""
 
         url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-        requests.post(url, json={
+        response = requests.post(url, json={
             "chat_id": chat_id,
             "text": message,
-        }, timeout=5)
+        }, timeout=10)
+        
+        # Debug साठी - logs मध्ये दिसेल
+        print(f"Telegram API Response: {response.status_code} - {response.text}")
+        
     except Exception as e:
         print(f"Telegram error: {e}")
 
+
+# ==========================================
+# UI
+# ==========================================
 st.markdown("<h1 style='text-align: center; color: #6b3410; font-size: 26px; margin-bottom: 0;'>☕ स्टार कॅफे</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
 
@@ -110,6 +122,9 @@ st.markdown("---")
 
 tab1, tab2 = st.tabs(["🪑 टेबल बुक करा", "💬 चॅट करा"])
 
+# ==========================================
+# Tab 1: Table Booking
+# ==========================================
 with tab1:
     st.markdown("<h3 style='color: #6b3410;'>टेबल बुक करा</h3>", unsafe_allow_html=True)
 
@@ -125,6 +140,7 @@ with tab1:
                 IST = timezone(timedelta(hours=5, minutes=30))
                 now_ist = datetime.now(tz=IST)
 
+                # Google Sheet मध्ये नोंद करा
                 sheet.append_row([
                     now_ist.strftime("%Y-%m-%d %H:%M"),
                     customer_name,
@@ -133,17 +149,23 @@ with tab1:
                     booking_time.strftime("%H:%M"),
                     str(people_count)
                 ])
+                
+                # Telegram notification पाठवा
                 send_telegram_notification(
-    customer_name, customer_phone,
-    str(booking_date), booking_time.strftime("%H:%M"),
-    str(people_count)
-)
+                    customer_name, customer_phone,
+                    str(booking_date), booking_time.strftime("%H:%M"),
+                    str(people_count)
+                )
+                
                 st.success("✅ टेबल बुकिंग यशस्वीरित्या नोंदवली गेली! आम्ही तुम्हाला कॉल करून पुष्टी करू.")
             except Exception as e:
                 st.error(f"एरर: {e}")
         else:
             st.error("कृपया नाव आणि मोबाईल नंबर भरा.")
 
+# ==========================================
+# Tab 2: Chat
+# ==========================================
 with tab2:
     st.markdown("<h3 style='color: #6b3410;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
 
