@@ -144,16 +144,18 @@ with tab1:
 
     customer_name = st.text_input("तुमचं नाव:")
     customer_phone = st.text_input("मोबाईल नंबर:")
-    booking_date = st.date_input("तारीख:", value=datetime.date.today())
-booking_time = st.time_input("वेळ:", value=datetime.datetime.now().time())
+
+    # भारतीय वेळ (IST) आपोआप
+    IST = timezone(timedelta(hours=5, minutes=30))
+    now_ist = datetime.now(tz=IST)
+
+    booking_date = st.date_input("तारीख:", value=now_ist.date())
+    booking_time = st.time_input("वेळ:", value=now_ist.time().replace(second=0, microsecond=0))
     people_count = st.number_input("किती लोक येणार?", min_value=1, max_value=20, value=2)
 
     if st.button("टेबल बुक करा"):
         if customer_name and customer_phone:
             try:
-                IST = timezone(timedelta(hours=5, minutes=30))
-                now_ist = datetime.now(tz=IST)
-
                 sheet.append_row([
                     now_ist.strftime("%Y-%m-%d %H:%M"),
                     customer_name,
