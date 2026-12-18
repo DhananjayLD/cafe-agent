@@ -80,40 +80,6 @@ sheet = client_sheet.open("Cafe Bookings").sheet1
 # ==========================================
 # 4. Telegram Notification Function (Debug सह)
 # ==========================================
-def send_telegram_notification(name, phone, date, time_str, people):
-    """नवीन बुकिंगची notification Telegram वर पाठवा"""
-    try:
-        bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
-        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
-
-        # Debug output - logs मध्ये दिसेल
-        print(f"DEBUG: Bot Token सुरुवात = {bot_token[:15]}...")
-        print(f"DEBUG: Chat ID = {chat_id}")
-
-        message = f"""🔔 नवीन टेबल बुकिंग!
-
-👤 नाव: {name}
-📱 मोबाईल: {phone}
-📅 तारीख: {date}
-🕐 वेळ: {time_str}
-👥 लोक: {people}
-
-कृपया पुष्टी करा!"""
-
-        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-        response = requests.post(url, json={
-            "chat_id": chat_id,
-            "text": message,
-        }, timeout=10)
-
-        # Debug output - API response
-        print(f"DEBUG Telegram Response: {response.status_code}")
-        print(f"DEBUG Telegram Body: {response.text}")
-
-    except Exception as e:
-        print(f"DEBUG Telegram Exception: {e}")
-
-
 # ==========================================
 # 5. Streamlit UI
 # ==========================================
