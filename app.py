@@ -3,6 +3,7 @@ import os
 import json
 import sys
 import time
+import requests
 from datetime import datetime, timezone, timedelta
 
 if sys.platform == 'win32':
@@ -66,6 +67,29 @@ creds = Credentials.from_service_account_info(
 )
 client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Cafe Bookings").sheet1
+def send_telegram_notification(name, phone, date, time_str, people):
+    """नवीन बुकिंगची notification Telegram वर पाठवा"""
+    try:
+        bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
+        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+
+        message = f"""🔔 नवीन टेबल बुकिंग!
+
+👤 नाव: {name}
+📱 मोबाईल: {phone}
+📅 तारीख: {date}
+🕐 वेळ: {time_str}
+👥 लोक: {people}
+
+कृपया पुष्टी करा!"""
+
+        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+        requests.post(url, json={
+            "chat_id": chat_id,
+            "text": message,
+        }, timeout=5)
+    except Exception as e:
+        print(f"Telegram error: {e}")
 
 st.markdown("<h1 style='text-align: center; color: #6b3410; font-size: 26px; margin-bottom: 0;'>☕ स्टार कॅफे</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
@@ -109,6 +133,11 @@ with tab1:
                     booking_time.strftime("%H:%M"),
                     str(people_count)
                 ])
+                send_telegram_notification(
+    customer_name, customer_phone,
+    str(booking_date), booking_time.strftime("%H:%M"),
+    str(people_count)
+)
                 st.success("✅ टेबल बुकिंग यशस्वीरित्या नोंदवली गेली! आम्ही तुम्हाला कॉल करून पुष्टी करू.")
             except Exception as e:
                 st.error(f"एरर: {e}")
