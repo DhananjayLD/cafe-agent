@@ -144,8 +144,8 @@ with tab1:
 
     customer_name = st.text_input("तुमचं नाव:")
     customer_phone = st.text_input("मोबाईल नंबर:")
-    booking_date = st.date_input("तारीख:")
-    booking_time = st.time_input("वेळ:")
+    booking_date = st.date_input("तारीख:", value=datetime.date.today())
+booking_time = st.time_input("वेळ:", value=datetime.datetime.now().time())
     people_count = st.number_input("किती लोक येणार?", min_value=1, max_value=20, value=2)
 
     if st.button("टेबल बुक करा"):
