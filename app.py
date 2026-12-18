@@ -80,6 +80,40 @@ sheet = client_sheet.open("Cafe Bookings").sheet1
 # ==========================================
 # 4. Telegram Notification Function (Debug सह)
 # ==========================================
+def send_telegram_notification(name, phone, date, time_str, people):
+    """नवीन बुकिंगची notification Telegram वर पाठवा"""
+    try:
+        bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
+        chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+
+        # Debug output - logs मध्ये दिसेल
+        print(f"DEBUG: Bot Token सुरुवात = {bot_token[:15]}...")
+        print(f"DEBUG: Chat ID = {chat_id}")
+
+        message = f"""🔔 नवीन टेबल बुकिंग!
+
+👤 नाव: {name}
+📱 मोबाईल: {phone}
+📅 तारीख: {date}
+🕐 वेळ: {time_str}
+👥 लोक: {people}
+
+कृपया पुष्टी करा!"""
+
+        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+        response = requests.post(url, json={
+            "chat_id": chat_id,
+            "text": message,
+        }, timeout=10)
+
+        # Debug output - API response
+        print(f"DEBUG Telegram Response: {response.status_code}")
+        print(f"DEBUG Telegram Body: {response.text}")
+
+    except Exception as e:
+        print(f"DEBUG Telegram Exception: {e}")
+
+
 # ==========================================
 # 5. Streamlit UI
 # ==========================================
@@ -130,13 +164,13 @@ with tab1:
                     booking_time.strftime("%H:%M"),
                     str(people_count)
                 ])
-                
+
                 send_telegram_notification(
                     customer_name, customer_phone,
                     str(booking_date), booking_time.strftime("%H:%M"),
                     str(people_count)
                 )
-                
+
                 st.success("✅ टेबल बुकिंग यशस्वीरित्या नोंदवली गेली! आम्ही तुम्हाला कॉल करून पुष्टी करू.")
             except Exception as e:
                 st.error(f"एरर: {e}")
@@ -167,7 +201,7 @@ with tab2:
                     system_prompt = f"""
                     तुम्ही "स्टार कॅफे" चे AI सहाय्यक आहात. खाली कॅफेची माहिती दिली आहे:
                     {CAFE_INFO}
-                    
+
                     नियम:
                     1. फक्त कॅफेच्या माहितीबद्दल उत्तर द्या (मेनू, किंमत, वेळ, पत्ता, बुकिंग, सुविधा).
                     2. बिल/ऑर्डरबद्दल अचूक उत्तर द्या, अंदाज बांधू नका.
