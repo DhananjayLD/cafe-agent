@@ -32,6 +32,9 @@ hide_streamlit_style = """
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
 
+# ==========================================
+# 1. कॅफेची माहिती
+# ==========================================
 CAFE_INFO = """
 कॅफेचे नाव: स्टार कॅफे
 वेळ: सकाळी ८ ते रात्री ११
@@ -48,6 +51,9 @@ CAFE_INFO = """
 सुविधा: वाय-फाय, पार्किंग, टेबल बुकिंग, घरपोच सेवा (५ किमी पर्यंत)
 """
 
+# ==========================================
+# 2. Gemini API Key
+# ==========================================
 try:
     GEMINI_KEY = st.secrets["GEMINI_API_KEY"]
 except Exception:
@@ -55,6 +61,9 @@ except Exception:
 
 client = genai.Client(api_key=GEMINI_KEY)
 
+# ==========================================
+# 3. Google Sheets Client
+# ==========================================
 try:
     GCP_INFO = dict(st.secrets["gcp_service_account"])
 except Exception:
@@ -69,13 +78,17 @@ client_sheet = gspread.authorize(creds)
 sheet = client_sheet.open("Cafe Bookings").sheet1
 
 # ==========================================
-# Telegram Notification Function
+# 4. Telegram Notification Function (Debug सह)
 # ==========================================
 def send_telegram_notification(name, phone, date, time_str, people):
     """नवीन बुकिंगची notification Telegram वर पाठवा"""
     try:
         bot_token = st.secrets["TELEGRAM_BOT_TOKEN"]
         chat_id = st.secrets["TELEGRAM_CHAT_ID"]
+
+        # Debug output - logs मध्ये दिसेल
+        print(f"DEBUG: Bot Token सुरुवात = {bot_token[:15]}...")
+        print(f"DEBUG: Chat ID = {chat_id}")
 
         message = f"""🔔 नवीन टेबल बुकिंग!
 
@@ -92,16 +105,17 @@ def send_telegram_notification(name, phone, date, time_str, people):
             "chat_id": chat_id,
             "text": message,
         }, timeout=10)
-        
-        # Debug साठी - logs मध्ये दिसेल
-        print(f"Telegram API Response: {response.status_code} - {response.text}")
-        
+
+        # Debug output - API response
+        print(f"DEBUG Telegram Response: {response.status_code}")
+        print(f"DEBUG Telegram Body: {response.text}")
+
     except Exception as e:
-        print(f"Telegram error: {e}")
+        print(f"DEBUG Telegram Exception: {e}")
 
 
 # ==========================================
-# UI
+# 5. Streamlit UI
 # ==========================================
 st.markdown("<h1 style='text-align: center; color: #6b3410; font-size: 26px; margin-bottom: 0;'>☕ स्टार कॅफे</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; font-size: 14px; color: gray; margin-top: 0;'>नागपूर</p>", unsafe_allow_html=True)
@@ -123,7 +137,7 @@ st.markdown("---")
 tab1, tab2 = st.tabs(["🪑 टेबल बुक करा", "💬 चॅट करा"])
 
 # ==========================================
-# Tab 1: Table Booking
+# Tab 1: टेबल बुकिंग
 # ==========================================
 with tab1:
     st.markdown("<h3 style='color: #6b3410;'>टेबल बुक करा</h3>", unsafe_allow_html=True)
@@ -140,7 +154,6 @@ with tab1:
                 IST = timezone(timedelta(hours=5, minutes=30))
                 now_ist = datetime.now(tz=IST)
 
-                # Google Sheet मध्ये नोंद करा
                 sheet.append_row([
                     now_ist.strftime("%Y-%m-%d %H:%M"),
                     customer_name,
@@ -150,7 +163,6 @@ with tab1:
                     str(people_count)
                 ])
                 
-                # Telegram notification पाठवा
                 send_telegram_notification(
                     customer_name, customer_phone,
                     str(booking_date), booking_time.strftime("%H:%M"),
@@ -164,7 +176,7 @@ with tab1:
             st.error("कृपया नाव आणि मोबाईल नंबर भरा.")
 
 # ==========================================
-# Tab 2: Chat
+# Tab 2: चॅट (AI)
 # ==========================================
 with tab2:
     st.markdown("<h3 style='color: #6b3410;'>AI सहाय्यकाशी बोला</h3>", unsafe_allow_html=True)
